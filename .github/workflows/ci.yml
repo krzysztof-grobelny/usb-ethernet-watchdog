@@ -12,7 +12,7 @@ jobs:
   check:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Syntax
         run: for f in bin/usb-ethernet-watchdog install.sh uninstall.sh build.sh tests/run.sh; do sh -n "$f"; done
