@@ -1,0 +1,51 @@
+name: Device report
+description: Tell us whether the watchdog works with your USB Ethernet adapter or hub.
+title: "Device report: <hub or adapter name>"
+labels: ["device-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Reports like this one build the device list in the README.
+        Please remove anything you consider private (MAC addresses are fine to redact).
+  - type: input
+    id: device
+    attributes:
+      label: Hub or adapter (brand and model)
+      placeholder: Satechi USB-C Multiport Pro Adapter V2
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - The bug happened and the watchdog fixed it
+        - The bug happened and the watchdog did NOT fix it
+        - Installed, but I have not seen the bug yet
+        - Something else (describe below)
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model and macOS version
+      placeholder: MacBook Pro (M1 Pro, 2021), macOS 27.2.1
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `usb-ethernet-watchdog doctor`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Relevant log lines (`usb-ethernet-watchdog logs -n 50`)
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else

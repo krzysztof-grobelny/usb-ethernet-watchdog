@@ -1,0 +1,44 @@
+# usb-ethernet-watchdog configuration
+#
+# Installed at /usr/local/etc/usb-ethernet-watchdog.conf. The daemon reads it on
+# every check (every 20 s), so changes apply without a restart. Reinstalling
+# keeps this file; `./uninstall.sh --purge` removes it.
+#
+# The file is sourced by a root shell: keep it owned by root and not writable by
+# anyone else (the watchdog refuses to read it otherwise).
+
+# MAC address of the adapter to watch. Set by `sudo usb-ethernet-watchdog select`.
+# The interface (en6, en8, ...) and the USB vendor:product ID are looked up from
+# it on every run, so changing ports or hubs does not need a new selection.
+ADAPTER_MAC=""
+
+# Notifications: none (log only), generic (osascript; macOS shows them as coming
+# from Script Editor) or app (the bundled notifier app, installed with
+# `./install.sh --notify=app`).
+NOTIFY="generic"
+
+# --- Timing (seconds unless noted) ------------------------------------------
+# Consecutive failed checks before recovery. Skipped right after a wake.
+# FAIL_THRESHOLD=3
+# After a wake, wait this long for the link to come up on its own.
+# WAKE_SETTLE_SECONDS=10
+# Window for the stale-link test (do frames still arrive while "inactive"?).
+# STALE_SAMPLE_SECONDS=5
+# How long to wait for the link after a recovery attempt.
+# RECOVERY_WAIT_SECONDS=25
+# Minimum time between recovery attempts.
+# RETRY_INTERVAL_SECONDS=300
+# Recovery attempts before giving up until the link comes back.
+# MAX_ATTEMPTS=6
+# How often to repeat the "still down" notification.
+# REMIND_INTERVAL_SECONDS=900
+
+# --- Recovery stages ----------------------------------------------------------
+# USB re-enumeration: the fix for the stale link state. Leave this on.
+# ENABLE_USB_REENUMERATE=1
+# Older stages, off by default. They did not fix the stale link state in testing.
+# ENABLE_SERVICE_TOGGLE=0     # networksetup service off/on
+# ENABLE_IFCONFIG_BOUNCE=0    # ifconfig down/up
+# DANGEROUS: kills the AppleUserECM driver process. This was followed by kernel
+# panics in testing. Do not enable unless you know why you need it.
+# ENABLE_DRIVER_KILL=0

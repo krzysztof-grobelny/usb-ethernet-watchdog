@@ -1,0 +1,45 @@
+# On a v* tag: build universal binaries and attach a ready-to-install tarball
+# to the GitHub Release, so users need no Xcode or Command Line Tools.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the version matches the tag
+        run: |
+          version=$(sh bin/usb-ethernet-watchdog version | awk '{print $2}')
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Script says $version, tag is $GITHUB_REF_NAME"; exit 1; }
+
+      - name: Test
+        run: sh tests/run.sh
+
+      - name: Build
+        run: sh build.sh --app
+
+      - name: Package
+        run: |
+          pkg=usb-ethernet-watchdog
+          mkdir -p "dist/$pkg"
+          cp -R bin build etc launchd install.sh uninstall.sh build.sh README.md LICENSE CHANGELOG.md "dist/$pkg/"
+          mkdir -p "dist/$pkg/src" && cp -R src/. "dist/$pkg/src/"
+          tar -C dist -czf "dist/$pkg.tar.gz" "$pkg"
+          shasum -a 256 "dist/$pkg.tar.gz" | tee "dist/$pkg.tar.gz.sha256"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[?" v {f=1; next} /^## / && f {exit} f' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" \
+            dist/usb-ethernet-watchdog.tar.gz dist/usb-ethernet-watchdog.tar.gz.sha256 \
+            --title "$GITHUB_REF_NAME" --notes "$notes"

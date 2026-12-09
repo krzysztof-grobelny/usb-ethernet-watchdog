@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntax
+        run: for f in bin/usb-ethernet-watchdog install.sh uninstall.sh build.sh tests/run.sh; do sh -n "$f"; done
+
+      - name: ShellCheck
+        run: |
+          brew install shellcheck
+          shellcheck -s sh bin/usb-ethernet-watchdog install.sh uninstall.sh build.sh tests/run.sh
+
+      - name: Tests
+        run: sh tests/run.sh
+
+      - name: Property lists
+        run: plutil -lint launchd/*.plist src/notifier/Info.plist
+
+      - name: Build (universal)
+        run: |
+          sh build.sh --app
+          lipo -archs build/usb-reenumerate
+          lipo -archs "build/USB Ethernet Watchdog Notifier.app/Contents/MacOS/USBEthernetWatchdogNotifier"
