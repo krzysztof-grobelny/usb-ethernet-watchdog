@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-12
+
+- `status --mask-mac` hides the last three octets of the adapter's MAC address
+  (shown as `xx:xx:xx`), for screenshots and bug reports.
+
 ## [0.1.0] - 2026-12-09
 
 First public release.

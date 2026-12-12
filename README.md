@@ -20,7 +20,7 @@ within about 30 seconds of a wake, with no reboot and no replugging.
 
 ```
 $ usb-ethernet-watchdog status
-USB Ethernet Watchdog 0.1.0
+USB Ethernet Watchdog 0.1.1
 
   Adapter     USB 10/100/1000 LAN (0bda:8153, 00:e0:4c:xx:xx:xx)
   Interface   en6  ● active
@@ -211,7 +211,7 @@ usb-ethernet-watchdog <command>
 
 | Command | What it does |
 |---|---|
-| `status` | Adapter, link, driver, service and recovery state at a glance. |
+| `status [--mask-mac]` | Adapter, link, driver, service and recovery state at a glance. `--mask-mac` hides the last three MAC octets. |
 | `doctor` | Checks the whole setup and prints a fix for anything wrong. Detects the stale link state live. |
 | `select` | Choose which adapter to watch. `--all` also lists adapters on other drivers; `--mac MAC` sets one directly. |
 | `logs` | Follow the log. `logs -n 50` prints the last 50 lines. |

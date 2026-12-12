@@ -139,6 +139,14 @@ write_config
 echo active > "$WORK/link"
 cli status
 check "status: shows the adapter's interface" "$(grep -c 'Interface   en9' "$WORK/out")" 1
+check "status: shows the full MAC by default" "$(grep -c "$RTL_MAC" "$WORK/out")" 1
+
+cli status --mask-mac
+check "status --mask-mac: keeps the vendor octets" "$(grep -c '00:e0:4c:xx:xx:xx' "$WORK/out")" 1
+check "status --mask-mac: hides the device octets" "$(grep -c '68:00:01' "$WORK/out")" 0
+
+cli status --bogus; status=$?
+check "status: rejects unknown options" "$status" 1
 
 # --- recovery ---
 arm 7

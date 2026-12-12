@@ -12,7 +12,7 @@
 
 set -u
 
-VERSION="0.1.0"
+VERSION="0.1.1"
 NAME="usb-ethernet-watchdog"
 LABEL="it.groob.usb-ethernet-watchdog"
 REPO_URL="https://github.com/krzysztof-grobelny/usb-ethernet-watchdog"
@@ -537,7 +537,23 @@ cmd_run() {
     exit 1
 }
 
+# Replaces the last three octets of a MAC with xx:xx:xx, keeping the vendor part.
+mask_mac() {
+    printf '%s' "$1" | /usr/bin/awk -F: '{ print $1 ":" $2 ":" $3 ":xx:xx:xx" }'
+}
+
 cmd_status() {
+    status_mask_mac=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --mask-mac) status_mask_mac=1 ;;
+            *) die "Unknown option for status: $1" ;;
+        esac
+        shift
+    done
+    shown_mac="$ADAPTER_MAC"
+    [ "$status_mask_mac" = "1" ] && shown_mac=$(mask_mac "$ADAPTER_MAC")
+
     title "USB Ethernet Watchdog" "$VERSION"
 
     if [ -z "$ADAPTER_MAC" ]; then
@@ -545,7 +561,7 @@ cmd_status() {
         hint "sudo $NAME select"
         echo
     elif resolve_adapter; then
-        kv "Adapter" "$ADAPTER_NAME ${DIM}($VID:$PID, $ADAPTER_MAC)${RESET}"
+        kv "Adapter" "$ADAPTER_NAME ${DIM}($VID:$PID, $shown_mac)${RESET}"
         kv "Interface" "$IFACE  $(link_badge "$(link_status "$IFACE")")"
         if affected_driver "$DRIVER"; then
             kv "Driver" "$DRIVER ${YELLOW}(affected by the wake bug)${RESET}"
@@ -553,7 +569,7 @@ cmd_status() {
             kv "Driver" "${DRIVER:-unknown}"
         fi
     else
-        kv "Adapter" "${RED}not connected${RESET} ${DIM}($ADAPTER_MAC)${RESET}"
+        kv "Adapter" "${RED}not connected${RESET} ${DIM}($shown_mac)${RESET}"
     fi
     default_if=$(default_interface)
     kv "Route" "default via ${default_if:-none}"
@@ -800,7 +816,8 @@ Keeps a USB Ethernet adapter on macOS's AppleUserECM driver working after wake.
 ${BOLD}Usage:${RESET} $NAME <command> [options]
 
 ${BOLD}Commands:${RESET}
-  ${CYAN}status${RESET}                   Show the adapter, link and watchdog state
+  ${CYAN}status${RESET} [--mask-mac]      Show the adapter, link and watchdog state
+                           --mask-mac hides the last three MAC octets (xx:xx:xx)
   ${CYAN}select${RESET} [--all] [--mac MAC] [--yes]
                            Choose the adapter to watch
   ${CYAN}doctor${RESET}                   Check the installation and diagnose the link
@@ -832,7 +849,7 @@ case "$command" in
     help|-h|--help) cmd_help ;;
     version|-v|--version) echo "$NAME $VERSION" ;;
     run) load_config; cmd_run ;;
-    status) load_config; cmd_status ;;
+    status) load_config; cmd_status "$@" ;;
     select) load_config; cmd_select "$@" ;;
     doctor) load_config; cmd_doctor ;;
     logs) cmd_logs "$@" ;;
